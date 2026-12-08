@@ -214,7 +214,7 @@
       "enabled": false
     },
     {
-      "description": "Package lookups for npm, Maven, PyPI and Cargo go through the estate package proxy, which never serves a version younger than 7 days. Go is not covered: Renovate's go lookups read GOPROXY from the environment and the hosted app cannot set it (see README).",
+      "description": "Package lookups for npm, Maven, PyPI and Cargo go through the estate package proxy, which caches them and serves every release at once; the release age is minimumReleaseAge and each repository's package manager config. Go is not covered: Renovate's go lookups read GOPROXY from the environment and the hosted app cannot set it (see README).",
       "matchDatasources": [
         "npm"
       ],

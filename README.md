@@ -119,9 +119,9 @@ like any other dependency.
 ## Package Proxy
 
 Renovate resolves third-party packages through the estate package proxy,
-`https://packages.jorisjonkers.dev`, so no version younger than 7 days reaches a
-lookup or a lockfile through the proxy. `minimumReleaseAge: "7 days"` remains as a
-second layer for direct updates.
+`https://packages.jorisjonkers.dev`, which caches them and serves every release at once. The
+proxy holds nothing back: the 7-day release age is `minimumReleaseAge` here and each
+repository's package manager config (see Release Age And Vulnerability Fixes above).
 
 | Manager | Lookups (`registryUrls`) | Credential (`hostRules`) |
 | --- | --- | --- |
