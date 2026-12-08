@@ -234,6 +234,15 @@
       ]
     },
     {
+      "description": "Run go mod tidy after a Go update. go get alone leaves go.sum without the entries a tool directive or a newly needed module asks for; template-go's lint (`go tool testlint`) and delivery's envtest (`go tool setup-envtest`) then failed with a missing go.sum entry.",
+      "matchManagers": [
+        "gomod"
+      ],
+      "postUpdateOptions": [
+        "gomodTidy"
+      ]
+    },
+    {
       "description": "Leave go.mod's go directive alone: it is the oldest Go a module accepts, and every module that requires it inherits it, so pinning it to the newest Go forces that Go on all consumers.",
       "matchManagers": [
         "gomod"
