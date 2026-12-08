@@ -47,17 +47,37 @@ Renovate reads that value where it can (pnpm, npm, Yarn, Poetry, Cargo) and wait
 of it and `minimumReleaseAge`, and it passes the age to the package manager for the lockfile
 update, so transitive dependencies get the same wait.
 
-A package manager's own release-age setting still applies to Renovate's lockfile update. For pnpm
-the preset sets `toolSettings.pnpmMinimumReleaseAgeExcludeSecurityUpdates`, so Renovate adds the
-fixed version to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, which is why the estate's
-JavaScript repositories use pnpm rather than npm. uv and Cargo have no per-version exception, and
-Renovate's `env` applies to every branch of a repository, not only to vulnerability fixes. A
-vulnerability fix younger than 7 days in a uv or Cargo repository therefore opens at once with a
-failed lockfile update: refresh the lockfile by hand with the age turned off for that run
-(`UV_EXCLUDE_NEWER=false uv lock --upgrade-package <pkg>`,
-`CARGO_REGISTRY_GLOBAL_MIN_PUBLISH_AGE=0 cargo update -p <crate> --precise <version>`), or let it
-build once the release is 7 days old.
+A package manager's own release-age setting still applies to Renovate's lockfile update. Renovate
+passes no release age to the package manager for a vulnerability fix (with the preset's
+`minimumReleaseAgePackageManagerSync`), but it cannot lift one the repository sets itself. Each
+ecosystem's way out:
 
+- **pnpm**: automatic. The preset sets `toolSettings.pnpmMinimumReleaseAgeExcludeSecurityUpdates`,
+  so Renovate adds the fixed version to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`
+  (`vue-i18n@11.4.22` under `# Renovate security update`). By hand, add `<pkg>@<version>` to that
+  list, and remove it once the version is 7 days old. This is why the estate's JavaScript
+  repositories use pnpm rather than npm.
+- **Cargo**: by hand. Cargo has no per-crate exception, and `--precise` alone is refused for a crate
+  younger than `global-min-publish-age`. Turn the age off for the one command:
+  `CARGO_REGISTRY_GLOBAL_MIN_PUBLISH_AGE=0 cargo update -p <crate> --precise <version>`. Cargo's own
+  hint, `CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow`, works as well for that one command; never
+  set it in `.cargo/config.toml`, where it turns the age off for every resolve. Raise the
+  requirement in `Cargo.toml` to that version too (Renovate's pull request does) and commit it with
+  `Cargo.lock`: otherwise a later `cargo update`, lock file maintenance included, applies the age
+  again and puts the vulnerable version back. With the requirement raised, a plain `cargo update`
+  fails instead until the release is 7 days old.
+- **uv**: by hand. Let the package through by name in `pyproject.toml`, with any dependency released
+  alongside it (boto3 needs the botocore of the same day), in one inline table under `[tool.uv]`,
+  then lock it: `exclude-newer-package = { boto3 = false, botocore = false }` and `uv lock
+  --upgrade-package boto3`. A second `exclude-newer-package` line is a TOML error. Remove the entry
+  and run `uv lock` again once the release is 7 days old. Do not use `UV_EXCLUDE_NEWER=false`: it
+  writes a lock without the 7-day window, which `uv lock --check` rejects and the next `uv lock`
+  reverts.
+- **Go, Gradle, Maven**: nothing to do; they have no client-side age, so the fix locks at once.
+
+A uv or Cargo fix younger than 7 days therefore opens at once with a failed lockfile update until
+someone runs the line above. Renovate's `env` cannot do it instead: it applies to every branch of a
+repository, not only to vulnerability fixes.
 
 An update whose registry gives no release timestamp cannot be aged, so it is not held back
 (`minimumReleaseAgeBehaviour: timestamp-optional`). Renovate's default holds such an update
