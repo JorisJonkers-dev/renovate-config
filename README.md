@@ -123,9 +123,13 @@ Renovate resolves third-party packages through the estate package proxy,
 proxy holds nothing back: the 7-day release age is `minimumReleaseAge` here and each
 repository's package manager config (see Release Age And Vulnerability Fixes above).
 
+npm and pnpm are the exception: Renovate resolves them from the public registry, as CI does. The
+proxy rewrites every tarball URL to itself, so a lockfile Renovate wrote through it carried proxy
+URLs, and pnpm refuses a locked tarball URL that differs from the registry's metadata
+(`ERR_PNPM_TARBALL_URL_MISMATCH`).
+
 | Manager | Lookups (`registryUrls`) | Credential (`hostRules`) |
 | --- | --- | --- |
-| npm / pnpm | `https://packages.jorisjonkers.dev/npm/` | Bearer, `hostType: npm` |
 | Maven / Gradle | `https://packages.jorisjonkers.dev/maven/` | Bearer, `hostType: maven` |
 | pip / uv (PyPI) | `https://packages.jorisjonkers.dev/pypi/simple/` | Basic, user `packages`, `hostType: pypi` |
 | Cargo | `sparse+https://packages.jorisjonkers.dev/cargo/` | Bearer, `hostType: crate` |

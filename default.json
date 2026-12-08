@@ -13,14 +13,8 @@
   "rangeStrategy": "pin",
   "minimumReleaseAge": "7 days",
   "minimumReleaseAgePackageManagerSync": true,
-  "npmrc": "registry=https://packages.jorisjonkers.dev/npm/\n@jorisjonkers-dev:registry=https://npm.pkg.github.com\n",
+  "npmrc": "@jorisjonkers-dev:registry=https://npm.pkg.github.com\n",
   "hostRules": [
-    {
-      "description": "Estate package proxy: npm/pnpm lookups and lockfile updates. Bearer is the hostRules default.",
-      "hostType": "npm",
-      "matchHost": "https://packages.jorisjonkers.dev/npm/",
-      "token": "{{ secrets.PACKAGES_PROXY_TOKEN }}"
-    },
     {
       "description": "Estate package proxy: Maven Central and Gradle Plugin Portal lookups.",
       "hostType": "maven",
@@ -214,15 +208,7 @@
       "enabled": false
     },
     {
-      "description": "Package lookups for npm, Maven, PyPI and Cargo go through the estate package proxy, which caches them and serves every release at once; the release age is minimumReleaseAge and each repository's package manager config. Go is not covered: Renovate's go lookups read GOPROXY from the environment and the hosted app cannot set it (see README).",
-      "matchDatasources": [
-        "npm"
-      ],
-      "registryUrls": [
-        "https://packages.jorisjonkers.dev/npm/"
-      ]
-    },
-    {
+      "description": "Package lookups for Maven, PyPI and Cargo go through the estate package proxy, which caches them and serves every release at once; the release age is minimumReleaseAge and each repository's package manager config. npm resolves from the public registry: the proxy rewrites every tarball URL to itself, Renovate's lockfiles then carry those URLs, and pnpm in CI refuses a locked tarball URL that differs from the public registry's (ERR_PNPM_TARBALL_URL_MISMATCH). Go is not covered: Renovate's go lookups read GOPROXY from the environment and the hosted app cannot set it (see README).",
       "matchDatasources": [
         "maven"
       ],
