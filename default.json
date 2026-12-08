@@ -55,8 +55,19 @@
   "automerge": true,
   "automergeType": "pr",
   "platformAutomerge": true,
+  "osvVulnerabilityAlerts": true,
+  "toolSettings": {
+    "pnpmMinimumReleaseAgeExcludeSecurityUpdates": true
+  },
   "vulnerabilityAlerts": {
+    "description": "A vulnerability fix opens at once, outside the schedule and without the 7-day soak, and merges itself once the required checks pass like any other non-major update. A major still waits for a person to merge it, but not for dashboard approval.",
     "enabled": true,
+    "minimumReleaseAge": null,
+    "schedule": [
+      "at any time"
+    ],
+    "prCreation": "immediate",
+    "dependencyDashboardApproval": false,
     "labels": [
       "dependencies",
       "type: bug",

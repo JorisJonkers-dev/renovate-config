@@ -29,6 +29,23 @@ next run after the checks pass, which can be a day later given the schedule abov
 Majors still wait for approval on the Dependency Dashboard and are merged by a person. A major can
 change behaviour that a green pipeline does not cover.
 
+## Release Age And Vulnerability Fixes
+
+A third-party release is proposed only once it is 7 days old (`minimumReleaseAge`). Renovate is
+the estate's release-age gate for every ecosystem: the package proxy serves new versions at once,
+and Go, Gradle and Maven have no client-side setting of their own.
+
+A vulnerability fix skips that wait. Renovate reads advisories from GitHub and from OSV
+(`osvVulnerabilityAlerts`), and opens the fix at once: no 7-day soak, no schedule window, no
+dashboard approval. It merges itself once the required checks pass, like any other update that is
+not a major; a fix that needs a major opens at once and waits for a person to merge it.
+
+A package manager's own release-age setting still applies to Renovate's lockfile update. For pnpm
+the preset sets `toolSettings.pnpmMinimumReleaseAgeExcludeSecurityUpdates`, so Renovate adds the
+fixed version to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`. npm, uv and Cargo have no
+per-version exception, so a repository that sets their release age in its own files gets the
+vulnerability PR with a failed lockfile update.
+
 ## Submodules And Lockfiles
 
 Renovate's checkout has no submodules by default. In a repository whose Cargo workspace takes crates from submodules
