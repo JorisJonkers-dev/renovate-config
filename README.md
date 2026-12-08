@@ -58,6 +58,12 @@ failed lockfile update: refresh the lockfile by hand with the age turned off for
 `CARGO_REGISTRY_GLOBAL_MIN_PUBLISH_AGE=0 cargo update -p <crate> --precise <version>`), or let it
 build once the release is 7 days old.
 
+
+An update whose registry gives no release timestamp cannot be aged, so it is not held back
+(`minimumReleaseAgeBehaviour: timestamp-optional`). Renovate's default holds such an update
+forever: container images on ghcr.io, image digests, GitHub Actions and aqua tools sat under
+"Pending Status Checks" on the Dependency Dashboard and never became pull requests.
+
 ## Submodules And Lockfiles
 
 Renovate's checkout has no submodules by default. In a repository whose Cargo workspace takes crates from submodules
