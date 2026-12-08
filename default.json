@@ -12,6 +12,7 @@
   ],
   "rangeStrategy": "pin",
   "minimumReleaseAge": "7 days",
+  "minimumReleaseAgePackageManagerSync": true,
   "npmrc": "registry=https://packages.jorisjonkers.dev/npm/\n@jorisjonkers-dev:registry=https://npm.pkg.github.com\n",
   "hostRules": [
     {
