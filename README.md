@@ -29,6 +29,35 @@ next run after the checks pass, which can be a day later given the schedule abov
 Majors still wait for approval on the Dependency Dashboard and are merged by a person. A major can
 change behaviour that a green pipeline does not cover.
 
+## Release Age And Vulnerability Fixes
+
+A third-party release is proposed only once it is 7 days old (`minimumReleaseAge`). Renovate is
+the estate's release-age gate for every ecosystem: the package proxy serves new versions at once,
+and Go, Gradle and Maven have no client-side setting of their own.
+
+A vulnerability fix skips that wait. Renovate reads advisories from GitHub and from OSV
+(`osvVulnerabilityAlerts`), and opens the fix at once: no 7-day soak, no schedule window, no
+dashboard approval. It merges itself once the required checks pass, like any other update that is
+not a major; a fix that needs a major opens at once and waits for a person to merge it.
+
+Every repository also sets a 7-day release age in its package manager's own config:
+`minimumReleaseAge` in `pnpm-workspace.yaml`, `exclude-newer` in `pyproject.toml`,
+`global-min-publish-age` in `.cargo/config.toml`. With `minimumReleaseAgePackageManagerSync`
+Renovate reads that value where it can (pnpm, npm, Yarn, Poetry, Cargo) and waits for the larger
+of it and `minimumReleaseAge`, and it passes the age to the package manager for the lockfile
+update, so transitive dependencies get the same wait.
+
+A package manager's own release-age setting still applies to Renovate's lockfile update. For pnpm
+the preset sets `toolSettings.pnpmMinimumReleaseAgeExcludeSecurityUpdates`, so Renovate adds the
+fixed version to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, which is why the estate's
+JavaScript repositories use pnpm rather than npm. uv and Cargo have no per-version exception, and
+Renovate's `env` applies to every branch of a repository, not only to vulnerability fixes. A
+vulnerability fix younger than 7 days in a uv or Cargo repository therefore opens at once with a
+failed lockfile update: refresh the lockfile by hand with the age turned off for that run
+(`UV_EXCLUDE_NEWER=false uv lock --upgrade-package <pkg>`,
+`CARGO_REGISTRY_GLOBAL_MIN_PUBLISH_AGE=0 cargo update -p <crate> --precise <version>`), or let it
+build once the release is 7 days old.
+
 ## Submodules And Lockfiles
 
 Renovate's checkout has no submodules by default. In a repository whose Cargo workspace takes crates from submodules
