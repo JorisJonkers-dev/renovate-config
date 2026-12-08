@@ -139,6 +139,7 @@ URLs, and pnpm refuses a locked tarball URL that differs from the registry's met
 | Maven / Gradle | `https://packages.jorisjonkers.dev/maven/` | Bearer, `hostType: maven` |
 | pip / uv (PyPI) | `https://packages.jorisjonkers.dev/pypi/simple/` | Basic, user `packages`, `hostType: pypi` |
 | Cargo | `sparse+https://packages.jorisjonkers.dev/cargo/` | Bearer, `hostType: crate` |
+| Gradle distribution (gradle-wrapper) | `distributionUrl` in `gradle-wrapper.properties` | Bearer, `https://packages.jorisjonkers.dev/generic/` |
 
 The npm `.npmrc` is set to the proxy and keeps `@jorisjonkers-dev` on GitHub
 Packages, so lockfile resolution uses the proxy. First-party packages stay direct.
