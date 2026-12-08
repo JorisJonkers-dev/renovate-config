@@ -17,6 +17,11 @@
   "npmrc": "@jorisjonkers-dev:registry=https://npm.pkg.github.com\n",
   "hostRules": [
     {
+      "description": "Estate package proxy: generic downloads, such as the Gradle distribution and its .sha256 that the gradle-wrapper manager fetches to update distributionSha256Sum. Without it the checksum request is refused (401) and a wrapper bump keeps the old checksum.",
+      "matchHost": "https://packages.jorisjonkers.dev/generic/",
+      "token": "{{ secrets.PACKAGES_PROXY_TOKEN }}"
+    },
+    {
       "description": "Estate package proxy: Maven Central and Gradle Plugin Portal lookups.",
       "hostType": "maven",
       "matchHost": "https://packages.jorisjonkers.dev/maven/",
