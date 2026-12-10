@@ -15,32 +15,6 @@
   "minimumReleaseAgePackageManagerSync": true,
   "minimumReleaseAgeBehaviour": "timestamp-optional",
   "npmrc": "@jorisjonkers-dev:registry=https://npm.pkg.github.com\n",
-  "hostRules": [
-    {
-      "description": "Estate package proxy: generic downloads, such as the Gradle distribution and its .sha256 that the gradle-wrapper manager fetches to update distributionSha256Sum. Without it the checksum request is refused (401) and a wrapper bump keeps the old checksum.",
-      "matchHost": "https://packages.jorisjonkers.dev/generic/",
-      "token": "{{ secrets.PACKAGES_PROXY_TOKEN }}"
-    },
-    {
-      "description": "Estate package proxy: Maven Central and Gradle Plugin Portal lookups.",
-      "hostType": "maven",
-      "matchHost": "https://packages.jorisjonkers.dev/maven/",
-      "token": "{{ secrets.PACKAGES_PROXY_TOKEN }}"
-    },
-    {
-      "description": "Estate package proxy: PyPI lookups over HTTP Basic (user packages), the form pip and uv read from netrc.",
-      "hostType": "pypi",
-      "matchHost": "https://packages.jorisjonkers.dev/pypi/simple/",
-      "username": "packages",
-      "password": "{{ secrets.PACKAGES_PROXY_TOKEN }}"
-    },
-    {
-      "description": "Estate package proxy: Cargo sparse index lookups.",
-      "hostType": "crate",
-      "matchHost": "https://packages.jorisjonkers.dev/cargo/",
-      "token": "{{ secrets.PACKAGES_PROXY_TOKEN }}"
-    }
-  ],
   "labels": [
     "dependencies",
     "type: chore",
@@ -215,31 +189,6 @@
       "matchManagers": ["pep621"],
       "matchDepTypes": ["requires-python"],
       "enabled": false
-    },
-    {
-      "description": "Package lookups for Maven, PyPI and Cargo go through the estate package proxy, which caches them and serves every release at once; the release age is minimumReleaseAge and each repository's package manager config. npm resolves from the public registry: the proxy rewrites every tarball URL to itself, Renovate's lockfiles then carry those URLs, and pnpm in CI refuses a locked tarball URL that differs from the public registry's (ERR_PNPM_TARBALL_URL_MISMATCH). Go is not covered: Renovate's go lookups read GOPROXY from the environment and the hosted app cannot set it (see README).",
-      "matchDatasources": [
-        "maven"
-      ],
-      "registryUrls": [
-        "https://packages.jorisjonkers.dev/maven/"
-      ]
-    },
-    {
-      "matchDatasources": [
-        "pypi"
-      ],
-      "registryUrls": [
-        "https://packages.jorisjonkers.dev/pypi/simple/"
-      ]
-    },
-    {
-      "matchDatasources": [
-        "crate"
-      ],
-      "registryUrls": [
-        "sparse+https://packages.jorisjonkers.dev/cargo/"
-      ]
     },
     {
       "description": "Run go mod tidy after a Go update. go get alone leaves go.sum without the entries a tool directive or a newly needed module asks for; template-go's lint (`go tool testlint`) and delivery's envtest (`go tool setup-envtest`) then failed with a missing go.sum entry.",
