@@ -57,6 +57,9 @@
   "automergeType": "pr",
   "platformAutomerge": true,
   "osvVulnerabilityAlerts": true,
+  "gitIgnoredAuthors": [
+    "290081373+jorisjonkers-dev-agents[bot]@users.noreply.github.com"
+  ],
   "toolSettings": {
     "pnpmMinimumReleaseAgeExcludeSecurityUpdates": true
   },
@@ -378,6 +381,16 @@
       "pinDigests": true
     },
     {
+      "description": "Call JorisJonkers-dev/github-workflows at its major tag (@v1), which every release moves to itself, so a change that keeps the interface reaches every repository without a pull request in each. No digest, which would turn every release back into a pull request; a major tag only ever updates to the next major, which a breaking change starts and a person merges.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchPackageNames": [
+        "JorisJonkers-dev/github-workflows"
+      ],
+      "pinDigests": false
+    },
+    {
       "description": "First-party maven coordinates resolve only from GitHub Packages, which needs a registry token Renovate does not have; the custom managers above follow the source repositories' tags instead. Disabled so the dashboards stop reporting no-result lookups.",
       "matchDatasources": [
         "maven"
@@ -411,6 +424,17 @@
         "/^dev\\.jorisjonkers([:.].*)?$/i",
         "/^ghcr\\.io\\/jorisjonkers-dev\\//i",
         "/^jorisjonkers-dev\\//i"
+      ],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "GitHub's own actions (actions/*, github/*) skip the soak period: GitHub publishes them, and the digest pin already keeps a moved tag from reaching a workflow unreviewed.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchPackageNames": [
+        "/^actions\\//",
+        "/^github\\//"
       ],
       "minimumReleaseAge": null
     },
