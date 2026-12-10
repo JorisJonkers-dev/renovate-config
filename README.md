@@ -32,8 +32,8 @@ change behaviour that a green pipeline does not cover.
 ## Release Age And Vulnerability Fixes
 
 A third-party release is proposed only once it is 7 days old (`minimumReleaseAge`). Renovate is
-the estate's release-age gate for every ecosystem: the package proxy serves new versions at once,
-and Go, Gradle and Maven have no client-side setting of their own.
+the estate's release-age gate for every ecosystem; Go, Gradle and Maven have no client-side
+setting of their own.
 
 A vulnerability fix skips that wait. Renovate reads advisories from GitHub and from OSV
 (`osvVulnerabilityAlerts`), and opens the fix at once: no 7-day soak, no schedule window, no
@@ -142,71 +142,17 @@ With that in place, drop the two `enabled: false` rules and the maven custom
 managers: lookups resolve, lockfiles regenerate, and first-party bumps arrive
 like any other dependency.
 
-## Package Proxy
+## Registries
 
-Renovate resolves third-party packages through the estate package proxy,
-`https://packages.jorisjonkers.dev`, which caches them and serves every release at once. The
-proxy holds nothing back: the 7-day release age is `minimumReleaseAge` here and each
-repository's package manager config (see Release Age And Vulnerability Fixes above).
+Renovate looks every package up on its public registry: npm, PyPI, crates.io, Maven Central and
+the Gradle Plugin Portal, the Go module proxy, and `services.gradle.org` for the Gradle wrapper.
+First-party npm packages stay on GitHub Packages through the `npmrc` setting. There is no package
+proxy in between: the 7-day release age is `minimumReleaseAge` here and each repository's package
+manager config (see Release Age And Vulnerability Fixes above).
 
-npm and pnpm are the exception: Renovate resolves them from the public registry, as CI does. The
-proxy rewrites every tarball URL to itself, so a lockfile Renovate wrote through it carried proxy
-URLs, and pnpm refuses a locked tarball URL that differs from the registry's metadata
-(`ERR_PNPM_TARBALL_URL_MISMATCH`).
-
-| Manager | Lookups (`registryUrls`) | Credential (`hostRules`) |
-| --- | --- | --- |
-| Maven / Gradle | `https://packages.jorisjonkers.dev/maven/` | Bearer, `hostType: maven` |
-| pip / uv (PyPI) | `https://packages.jorisjonkers.dev/pypi/simple/` | Basic, user `packages`, `hostType: pypi` |
-| Cargo | `sparse+https://packages.jorisjonkers.dev/cargo/` | Bearer, `hostType: crate` |
-| Gradle distribution (gradle-wrapper) | `distributionUrl` in `gradle-wrapper.properties` | Bearer, `https://packages.jorisjonkers.dev/generic/` |
-
-The npm `.npmrc` is set to the proxy and keeps `@jorisjonkers-dev` on GitHub
-Packages, so lockfile resolution uses the proxy. First-party packages stay direct.
-
-Every credential is the Mend organization secret `PACKAGES_PROXY_TOKEN`, referenced
-as `{{ secrets.PACKAGES_PROXY_TOKEN }}`. The hosted app reads it from the web UI,
-not from this repository.
-
-### Admin action: add the secret
-
-An organization admin on Mend must add the secret once. Without it, every proxy
-request gets 401 and the proxy lookups fail.
-
-1. Open <https://developer.mend.io> and sign in with an account that is an admin of
-   the `JorisJonkers-dev` organization.
-2. Open the organization's settings page (identified by its "Installed Repositories"
-   table) and select **Settings**.
-3. Open **Credentials** and select **ADD SECRET**.
-4. Name it `PACKAGES_PROXY_TOKEN` and paste the proxy key issued for Renovate. Get
-   the key from the packages-system key owner, not from a local file. Do not paste it
-   into an issue, PR or chat.
-
-Sources: [Using Secrets with Mend Cloud Apps](https://docs.renovatebot.com/mend-hosted/credentials/),
-[Migrating encrypted secrets](https://docs.renovatebot.com/mend-hosted/migrating-secrets/).
-
-### What the hosted app cannot be configured to do
-
-- **Go.** Lookups read `GOPROXY` from the environment
-  ([go datasource](https://docs.renovatebot.com/modules/datasource/go/)). That needs
-  the `env` option, which is valid only when the deployment's `allowedEnv` lists the
-  name ([`env`](https://docs.renovatebot.com/configuration-options/#env),
-  [`allowedEnv`](https://docs.renovatebot.com/self-hosted-configuration/#allowedenv)).
-  The hosted community app does not document a way for a repository to set it, so
-  no `GOPROXY` is configured. Residual risk: `go mod tidy` and Go lookups can see
-  versions younger than 7 days from `proxy.golang.org`. `minimumReleaseAge` still
-  applies to direct Go updates.
-- **Gradle wrapper lockfile updates.** Renovate runs `./gradlew` for lockfile and
-  verification updates. The documented hostRules credentials are not passed into
-  Gradle, and no Gradle init script is written. The repository's own Gradle
-  configuration (the estate's `setup-java-gradle` init script in CI) decides what the
-  wrapper resolves. Residual risk: a Gradle lockfile update can resolve from the
-  public repositories.
-- **uv and Cargo artifacts.** The uv lock is resolved from the indexes declared in the
-  repository's `pyproject.toml` (`[[tool.uv.index]]`), and Cargo from the repository's
-  `.cargo/config` registries. The preset cannot change those files. Residual risk:
-  `uv lock` and `cargo update` can still use the public default index or
-  `crates.io` in a repository that does not declare the proxy.
+Go, Gradle and Maven have no client-side release-age setting, so for them `minimumReleaseAge` is
+the only gate. `go mod tidy` after an update, and a Gradle lockfile update, can still resolve a
+transitive version younger than 7 days.
 
 ## First-Party Cargo Git Dependencies
 
