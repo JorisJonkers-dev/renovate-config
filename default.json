@@ -340,6 +340,21 @@
       "pinDigests": false
     },
     {
+      "description": "Keep github-workflows at its major tag: the top-level rangeStrategy pin would otherwise turn @v1 into the exact release (@v1.2.0), and a pinned caller no longer gets the releases v1 moves to. Only a major update, which a person merges, changes the ref.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchPackageNames": [
+        "JorisJonkers-dev/github-workflows"
+      ],
+      "matchUpdateTypes": [
+        "pin",
+        "minor",
+        "patch"
+      ],
+      "enabled": false
+    },
+    {
       "description": "First-party maven coordinates resolve only from GitHub Packages, which needs a registry token Renovate does not have; the custom managers above follow the source repositories' tags instead. Disabled so the dashboards stop reporting no-result lookups.",
       "matchDatasources": [
         "maven"

@@ -78,8 +78,9 @@ Third-party actions are pinned to a digest and wait the 7 days like any other re
 own (`actions/*`, `github/*`) skip the wait: GitHub publishes them, and the digest pin still keeps
 a moved tag from reaching a workflow unreviewed.
 
-`JorisJonkers-dev/github-workflows` is called at its major tag (`@v1`) and never pinned to a
-digest. Every release of github-workflows moves that tag, so a change that keeps the interface
+`JorisJonkers-dev/github-workflows` is called at its major tag (`@v1`) and never pinned, either
+to a digest or to an exact release such as `@v1.2.0`: Renovate's pin, minor and patch updates are
+off for it. Every release of github-workflows moves that tag, so a change that keeps the interface
 reaches every repository at once instead of through a bump pull request in each. A breaking
 change releases the next major; Renovate then proposes `@v1` → `@v2` in each calling repository
 as a major update, which a person merges.
