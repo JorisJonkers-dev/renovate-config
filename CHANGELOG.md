@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.9.0](https://github.com/JorisJonkers-dev/renovate-config/compare/v0.8.1...v0.9.0) (2026-12-11)
+
+
+### Features
+
+* let GitHub's own actions skip the soak and call github-workflows at [@v1](https://github.com/v1) ([#58](https://github.com/JorisJonkers-dev/renovate-config/issues/58)) ([904e909](https://github.com/JorisJonkers-dev/renovate-config/commit/904e909b2064f775778dc292bc567ea029294aed))
+* open vulnerability fixes at once, outside the soak and the schedule ([#50](https://github.com/JorisJonkers-dev/renovate-config/issues/50)) ([6ee15ef](https://github.com/JorisJonkers-dev/renovate-config/commit/6ee15ef1c2ec0f6107d22f4d91cb8a3b05baf9d9))
+
+
+### Bug Fixes
+
+* give Renovate the proxy token for Gradle distribution downloads ([#56](https://github.com/JorisJonkers-dev/renovate-config/issues/56)) ([a268808](https://github.com/JorisJonkers-dev/renovate-config/commit/a26880811aabce247a165c36e7a93c3b4cd2d432))
+* keep github-workflows at its major tag instead of pinning the release ([#62](https://github.com/JorisJonkers-dev/renovate-config/issues/62)) ([1e2d9fb](https://github.com/JorisJonkers-dev/renovate-config/commit/1e2d9fbf998fb821efd86373ac52bdbdefbb805f))
+* let an update without a release timestamp through ([#54](https://github.com/JorisJonkers-dev/renovate-config/issues/54)) ([8bbf71e](https://github.com/JorisJonkers-dev/renovate-config/commit/8bbf71e6fdb1b1f91f4d499339d4e710442d34af))
+* look packages up on the public registries instead of the packages proxy ([#61](https://github.com/JorisJonkers-dev/renovate-config/issues/61)) ([bbff444](https://github.com/JorisJonkers-dev/renovate-config/commit/bbff4445448724122df05e7277a38eb433519683))
+* resolve npm packages from the public registry ([#53](https://github.com/JorisJonkers-dev/renovate-config/issues/53)) ([224f34e](https://github.com/JorisJonkers-dev/renovate-config/commit/224f34ebf223c7b9f9c7693413fd437cd7adcc29))
+* run go mod tidy after a Go update ([#55](https://github.com/JorisJonkers-dev/renovate-config/issues/55)) ([815c211](https://github.com/JorisJonkers-dev/renovate-config/commit/815c211f0016c6ddf174bdd68fb405bcae8c92d3))
+
 ## [0.8.1](https://github.com/JorisJonkers-dev/renovate-config/compare/v0.8.0...v0.8.1) (2026-11-20)
 
 
